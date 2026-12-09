@@ -1,7 +1,7 @@
 {
   "has_precipitation": true,
   "temperature": -1.0,
-  "downfall": 0.9,
+  "downfall": 1.0,
   "effects": {
     "fog_color": 11075583,
     "water_color": 3750089,
@@ -17,5 +17,17 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["minecraft:freeze_top_layer"]
+  ]
 }
