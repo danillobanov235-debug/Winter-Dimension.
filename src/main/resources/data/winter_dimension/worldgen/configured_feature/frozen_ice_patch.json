@@ -1,0 +1,24 @@
+{
+  "feature": "minecraft:disk",
+  "config": {
+    "state": {
+      "Name": "minecraft:ice"
+    },
+    "target": [
+      {
+        "Name": "minecraft:water"
+      },
+      {
+        "Name": "minecraft:ice"
+      }
+    ],
+    "radius": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 2,
+        "max_inclusive": 5
+      }
+    },
+    "half_height": 1
+  }
+}
