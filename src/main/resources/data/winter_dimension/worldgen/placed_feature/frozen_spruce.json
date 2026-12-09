@@ -2,10 +2,8 @@
   "feature": "winter_dimension:frozen_spruce",
   "placement": [
     {
-      "type": "minecraft:count_extra",
-      "count": 8,
-      "extra_count": 2,
-      "probability": 0.5
+      "type": "minecraft:count",
+      "count": 8
     },
     {
       "type": "minecraft:in_square"
