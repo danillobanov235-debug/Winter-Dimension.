@@ -1,17 +1,12 @@
 {
-  "feature": "minecraft:disk",
+  "type": "minecraft:disk",
   "config": {
-    "state": {
-      "Name": "minecraft:ice"
-    },
-    "target": [
-      {
-        "Name": "minecraft:water"
-      },
-      {
+    "state_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
         "Name": "minecraft:ice"
       }
-    ],
+    },
     "radius": {
       "type": "minecraft:uniform",
       "value": {
@@ -19,6 +14,12 @@
         "max_inclusive": 5
       }
     },
-    "half_height": 1
+    "half_height": 1,
+    "target": {
+      "type": "minecraft:matching_blocks",
+      "blocks": [
+        "minecraft:water"
+      ]
+    }
   }
 }
