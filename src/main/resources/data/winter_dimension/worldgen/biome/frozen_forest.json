@@ -19,7 +19,9 @@
   "carvers": {},
   "features": [
     [],
-    [],
+    [
+      "winter_dimension:frozen_ice_patch"
+    ],
     [],
     [],
     [],
