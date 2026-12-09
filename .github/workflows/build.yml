@@ -28,6 +28,11 @@ jobs:
       - name: Build mod
         run: gradle build
 
+      - name: Check JAR contents
+        run: |
+          echo "Checking mod files:"
+          jar tf build/libs/Winter-Dimension-1.0.0.jar
+
       - name: Upload mod
         uses: actions/upload-artifact@v5
         with:
