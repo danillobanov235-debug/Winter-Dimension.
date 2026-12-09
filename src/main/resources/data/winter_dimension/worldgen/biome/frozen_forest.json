@@ -27,7 +27,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "winter_dimension:frozen_spruce"
+    ],
     [
       "minecraft:freeze_top_layer"
     ]
