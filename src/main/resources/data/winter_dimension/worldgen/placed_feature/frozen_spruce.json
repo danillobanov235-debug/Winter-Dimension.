@@ -1,0 +1,21 @@
+{
+  "feature": "winter_dimension:frozen_spruce",
+  "placement": [
+    {
+      "type": "minecraft:count_extra",
+      "count": 8,
+      "extra_count": 2,
+      "probability": 0.5
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
