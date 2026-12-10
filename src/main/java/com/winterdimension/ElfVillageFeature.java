@@ -1,55 +1,72 @@
 package com.winterdimension;
 
-import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
 
-    public ElfVillageFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+    private static final ResourceKey<net.minecraft.world.level.biome.Biome> FROZEN_FOREST =
+            ResourceKey.create(
+                    Registries.BIOME,
+                    new ResourceLocation("winter_dimension", "frozen_forest")
+            );
+
+    public ElfVillageFeature() {
+        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(
-            FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
 
         WorldGenLevel world = context.level();
         BlockPos origin = context.origin();
-        RandomSource random = context.random();
 
-        // Проверяем, что генерация происходит в Frozen Forest
-        if (!world.getBiome(origin).is(
-                net.minecraft.resources.ResourceKey.create(
-                        net.minecraft.core.registries.Registries.BIOME,
-                        new net.minecraft.resources.ResourceLocation(
-                                "winter_dimension",
-                                "frozen_forest"
-                        )
-                ))) {
+        if (!world.getBiome(origin).is(FROZEN_FOREST)) {
             return false;
         }
 
-        // Создаём центральную снежную площадь
+        // Ограничиваем частоту: один возможный участок на 32x32 чанка.
+        int chunkX = origin.getX() >> 4;
+        int chunkZ = origin.getZ() >> 4;
+
+        if (Math.floorMod(chunkX, 32) != 0 ||
+            Math.floorMod(chunkZ, 32) != 0) {
+            return false;
+        }
+
+        // Проверяем пространство для дерева.
+        for (int y = 1; y <= 46; y++) {
+            if (!world.isEmptyBlock(origin.above(y))) {
+                return false;
+            }
+        }
+
+        // Центральная снежная площадь.
         for (int x = -12; x <= 12; x++) {
             for (int z = -12; z <= 12; z++) {
                 BlockPos pos = origin.offset(x, 0, z);
 
                 if (world.isEmptyBlock(pos)) {
-                    world.setBlock(pos.below(), Blocks.SNOW_BLOCK.defaultBlockState(), 2);
+                    world.setBlock(
+                            pos.below(),
+                            Blocks.SNOW_BLOCK.defaultBlockState(),
+                            2
+                    );
                 }
             }
         }
 
-        // Создаём огромную новогоднюю ёлку
-        int height = 45;
-
-        for (int y = 0; y < height; y++) {
+        // Ствол ёлки.
+        for (int y = 0; y < 45; y++) {
             world.setBlock(
                     origin.above(y),
                     Blocks.SPRUCE_LOG.defaultBlockState(),
@@ -57,31 +74,32 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
             );
         }
 
-        // Слои ветвей
-        for (int y = 5; y < height; y += 3) {
-
-            int radius = (height - y) / 5 + 2;
+        // Ветви.
+        for (int y = 5; y < 45; y += 3) {
+            int radius = (45 - y) / 5 + 2;
 
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
 
                     if (Math.abs(x) + Math.abs(z) <= radius * 2) {
-
                         BlockPos leafPos = origin.offset(x, y, z);
 
-                        world.setBlock(
-                                leafPos,
-                                Blocks.SPRUCE_LEAVES.defaultBlockState(),
-                                2
-                        );
+                        BlockState leaves = Blocks.SPRUCE_LEAVES
+                                .defaultBlockState()
+                                .setValue(
+                                        net.minecraft.world.level.block.LeavesBlock.PERSISTENT,
+                                        true
+                                );
+
+                        world.setBlock(leafPos, leaves, 2);
                     }
                 }
             }
         }
 
-        // Звезда на вершине
+        // Звезда.
         world.setBlock(
-                origin.above(height),
+                origin.above(45),
                 Blocks.GLOWSTONE.defaultBlockState(),
                 2
         );
