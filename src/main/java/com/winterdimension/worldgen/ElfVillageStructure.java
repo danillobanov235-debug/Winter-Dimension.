@@ -12,6 +12,9 @@ public class ElfVillageStructure extends Structure {
     public static final Codec<ElfVillageStructure> CODEC =
             Structure.simpleCodec(ElfVillageStructure::new);
 
+    private static final int TERRAIN_RADIUS = 40;
+    private static final int MAX_HEIGHT_DIFFERENCE = 8;
+
     public ElfVillageStructure(StructureSettings settings) {
         super(settings);
     }
@@ -24,17 +27,38 @@ public class ElfVillageStructure extends Structure {
         int centerX = context.chunkPos().getMiddleBlockX();
         int centerZ = context.chunkPos().getMiddleBlockZ();
 
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
+        // Определяем высоту центральной точки.
+        int centerY = getSurfaceHeight(
+                context,
                 centerX,
-                centerZ,
-                Heightmap.Types.WORLD_SURFACE_WG,
-                context.heightAccessor(),
-                context.randomState()
+                centerZ
         );
 
+        // Проверяем высоту местности вокруг деревни.
+        int[][] checkPositions = {
+                {-TERRAIN_RADIUS, -TERRAIN_RADIUS},
+                {-TERRAIN_RADIUS, TERRAIN_RADIUS},
+                {TERRAIN_RADIUS, -TERRAIN_RADIUS},
+                {TERRAIN_RADIUS, TERRAIN_RADIUS}
+        };
+
+        for (int[] offset : checkPositions) {
+
+            int checkY = getSurfaceHeight(
+                    context,
+                    centerX + offset[0],
+                    centerZ + offset[1]
+            );
+
+            if (Math.abs(checkY - centerY) > MAX_HEIGHT_DIFFERENCE) {
+                return Optional.empty();
+            }
+        }
+
+        // Создаём центр деревни.
         BlockPos center = new BlockPos(
                 centerX,
-                surfaceY,
+                centerY,
                 centerZ
         );
 
@@ -45,6 +69,21 @@ public class ElfVillageStructure extends Structure {
                                 new ElfVillagePiece(center)
                         )
                 )
+        );
+    }
+
+    private int getSurfaceHeight(
+            GenerationContext context,
+            int x,
+            int z
+    ) {
+
+        return context.chunkGenerator().getFirstOccupiedHeight(
+                x,
+                z,
+                Heightmap.Types.WORLD_SURFACE_WG,
+                context.heightAccessor(),
+                context.randomState()
         );
     }
 
