@@ -27,9 +27,11 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+
         WorldGenLevel world = context.level();
         BlockPos origin = context.origin();
 
+        // Проверяем биом.
         if (!world.getBiome(origin).is(FROZEN_FOREST)) {
             return false;
         }
@@ -37,27 +39,40 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
         int chunkX = origin.getX() >> 4;
         int chunkZ = origin.getZ() >> 4;
 
-        // Один возможный участок на сетке 32x32 чанка.
+        // Редкая генерация: одна возможная точка на сетке 32x32 чанка.
         if (Math.floorMod(chunkX, 32) != 0 ||
             Math.floorMod(chunkZ, 32) != 0) {
             return false;
         }
 
+        // Центр деревни.
         int centerX = (chunkX << 4) + 8;
         int centerZ = (chunkZ << 4) + 8;
 
-        if (!world.getBiome(new BlockPos(centerX, origin.getY(), centerZ))
-                .is(FROZEN_FOREST)) {
+        BlockPos centerCheck = new BlockPos(
+                centerX,
+                origin.getY(),
+                centerZ
+        );
+
+        if (!world.getBiome(centerCheck).is(FROZEN_FOREST)) {
             return false;
         }
 
+        // Определяем высоту поверхности.
         int surfaceY = world.getHeight(
                 Heightmap.Types.WORLD_SURFACE_WG,
                 centerX,
                 centerZ
         );
 
-        BlockPos base = new BlockPos(centerX, surfaceY, centerZ);
+        BlockPos base = new BlockPos(
+                centerX,
+                surfaceY,
+                centerZ
+        );
+
+        // Проверяем землю.
         BlockPos ground = base.below();
 
         if (world.getBlockState(ground).is(Blocks.SNOW)) {
@@ -74,13 +89,16 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
 
+        // Проверяем свободное пространство над ёлкой.
         for (int y = 1; y <= 47; y++) {
             if (!world.isEmptyBlock(base.above(y))) {
                 return false;
             }
         }
 
+        // Пока создаём центральную площадь и главную ёлку.
         ElfVillageBuilder.buildCentralPlaza(world, base);
+
         return true;
     }
 }
