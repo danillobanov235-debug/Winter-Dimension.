@@ -132,7 +132,7 @@ public class ElfVillageBuilder {
                 for (int dz = -4; dz <= 4; dz++) {
 
                     boolean edge = dx == -4 || dx == 4
-                             dz == -4  dz == 4;
+                            || dz == -4 || dz == 4;
 
                     if (!edge) {
                         continue;
