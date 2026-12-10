@@ -37,9 +37,9 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
         int chunkX = origin.getX() >> 4;
         int chunkZ = origin.getZ() >> 4;
 
-        // Один возможный участок на сетке 4x4 чанка.
-        if (Math.floorMod(chunkX, 4) != 0 ||
-            Math.floorMod(chunkZ, 4) != 0) {
+        // Один возможный участок на сетке 32x32 чанка.
+        if (Math.floorMod(chunkX, 32) != 0 ||
+            Math.floorMod(chunkZ, 32) != 0) {
             return false;
         }
 
