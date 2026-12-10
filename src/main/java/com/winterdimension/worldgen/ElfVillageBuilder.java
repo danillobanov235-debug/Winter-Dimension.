@@ -70,15 +70,15 @@ public class ElfVillageBuilder {
             }
         }
 
-        // Стены.
-        for (int dy = 1; dy <= height; dy++) {
-            for (int dx = 0; dx < width; dx++) {
-                for (int dz = 0; dz < depth; dz++) {
+ // Стены.
+for (int dy = 1; dy <= height; dy++) {
+    for (int dx = 0; dx < width; dx++) {
+        for (int dz = 0; dz < depth; dz++) {
 
-                    boolean edge = dx == 0 || dx == width - 1
-                             dz == 0  dz == depth - 1;
+            boolean edge = dx == 0 || dx == width - 1
+                    || dz == 0 || dz == depth - 1;
 
-                    if (edge) {
+            if (edge) {
                         place(
                                 world,
                                 wall,
@@ -102,7 +102,7 @@ public class ElfVillageBuilder {
                 for (int dz = min; dz <= max; dz++) {
 
                     if (dx == min || dx == max
-                             dz == min  dz == max) {
+                            || dz == min || dz == max) {
 
                         place(
                                 world,
@@ -116,7 +116,7 @@ public class ElfVillageBuilder {
                 }
             }
         }
-
+        
         // Дверной проём.
         place(
                 world,
