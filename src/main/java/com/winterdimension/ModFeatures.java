@@ -16,7 +16,7 @@ public class ModFeatures {
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> ELF_VILLAGE =
             FEATURES.register(
                     "elf_village",
-                    () -> new ElfVillageFeature(NoneFeatureConfiguration.CODEC)
+                    ElfVillageFeature::new
             );
 
     public static void register(IEventBus eventBus) {
