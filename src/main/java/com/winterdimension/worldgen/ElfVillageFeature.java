@@ -58,7 +58,6 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
         );
 
         BlockPos base = new BlockPos(centerX, surfaceY, centerZ);
-
         BlockPos ground = base.below();
 
         if (world.getBlockState(ground).is(Blocks.SNOW)) {
