@@ -59,8 +59,14 @@ public class ElfVillageBuilder {
         // Пол.
         for (int dx = 0; dx < width; dx++) {
             for (int dz = 0; dz < depth; dz++) {
-                place(world, Blocks.SPRUCE_PLANKS.defaultBlockState(),
-                        x + dx - width / 2, y, z + dz - depth / 2, chunkBox);
+                place(
+                        world,
+                        Blocks.SPRUCE_PLANKS.defaultBlockState(),
+                        x + dx - width / 2,
+                        y,
+                        z + dz - depth / 2,
+                        chunkBox
+                );
             }
         }
 
@@ -73,11 +79,14 @@ public class ElfVillageBuilder {
                              dz == 0  dz == depth - 1;
 
                     if (edge) {
-                        place(world, wall,
+                        place(
+                                world,
+                                wall,
                                 x + dx - width / 2,
                                 y + dy,
                                 z + dz - depth / 2,
-                                chunkBox);
+                                chunkBox
+                        );
                     }
                 }
             }
@@ -95,33 +104,65 @@ public class ElfVillageBuilder {
                     if (dx == min || dx == max
                              dz == min  dz == max) {
 
-                        place(world, roof,
+                        place(
+                                world,
+                                roof,
                                 x + dx - width / 2,
                                 y + height + 1 + layer,
                                 z + dz - depth / 2,
-                                chunkBox);
+                                chunkBox
+                        );
                     }
                 }
             }
         }
 
         // Дверной проём.
-        place(world, Blocks.AIR.defaultBlockState(),
-                x, y + 1, z - depth / 2, chunkBox);
+        place(
+                world,
+                Blocks.AIR.defaultBlockState(),
+                x,
+                y + 1,
+                z - depth / 2,
+                chunkBox
+        );
 
-        place(world, Blocks.AIR.defaultBlockState(),
-                x, y + 2, z - depth / 2, chunkBox);
+        place(
+                world,
+                Blocks.AIR.defaultBlockState(),
+                x,
+                y + 2,
+                z - depth / 2,
+                chunkBox
+        );
 
         // Окна.
-        place(world, Blocks.GLASS_PANE.defaultBlockState(),
-                x - 2, y + 3, z - depth / 2, chunkBox);
-
-        place(world, Blocks.GLASS_PANE.defaultBlockState(),
-                x + 2, y + 3, z - depth / 2, chunkBox);
+        place(
+                world,
+                Blocks.GLASS_PANE.defaultBlockState(),
+                x - 2,
+                y + 3,
+                z - depth / 2,
+                chunkBox
+        );
+        place(
+                world,
+                Blocks.GLASS_PANE.defaultBlockState(),
+                x + 2,
+                y + 3,
+                z - depth / 2,
+                chunkBox
+        );
 
         // Освещение внутри.
-        place(world, Blocks.LANTERN.defaultBlockState(),
-                x, y + 4, z, chunkBox);
+        place(
+                world,
+                Blocks.LANTERN.defaultBlockState(),
+                x,
+                y + 4,
+                z,
+                chunkBox
+        );
     }
 
     private static void place(
