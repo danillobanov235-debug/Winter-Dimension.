@@ -5,11 +5,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -92,12 +92,10 @@ public class ElfVillagePiece extends StructurePiece {
                 .setValue(LeavesBlock.PERSISTENT, true);
 
         for (int y = 4; y <= 43; y += 2) {
-
             int radius = Math.max(1, (45 - y) / 6 + 1);
 
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
-
                     if (Math.abs(x) + Math.abs(z) <= radius * 2) {
                         place(
                                 world,
@@ -129,7 +127,7 @@ public class ElfVillagePiece extends StructurePiece {
                 {5, -5},
                 {5, 5}
         };
-      for (int[] position : lanternPositions) {
+        for (int[] position : lanternPositions) {
             place(
                     world,
                     Blocks.LANTERN.defaultBlockState(),
@@ -139,6 +137,13 @@ public class ElfVillagePiece extends StructurePiece {
                     chunkBox
             );
         }
+
+        // Строительство 16 домов эльфийской деревни.
+        ElfVillageBuilder.buildHouses(
+                world,
+                new BlockPos(centerX, centerY, centerZ),
+                chunkBox
+        );
     }
 
     private void place(
@@ -149,7 +154,6 @@ public class ElfVillagePiece extends StructurePiece {
             int z,
             BoundingBox chunkBox
     ) {
-
         BlockPos pos = new BlockPos(x, y, z);
 
         if (chunkBox.isInside(pos)) {
