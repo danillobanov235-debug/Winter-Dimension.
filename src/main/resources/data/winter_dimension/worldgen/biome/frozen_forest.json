@@ -33,7 +33,8 @@
       "winter_dimension:frozen_spruce",
       "winter_dimension:frozen_bush",
       "winter_dimension:frozen_grass",
-      "winter_dimension:frozen_fern"
+      "winter_dimension:frozen_fern",
+      "winter_dimension:elf_village"
     ],
     [
       "minecraft:freeze_top_layer"
