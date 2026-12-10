@@ -10,6 +10,21 @@ public class ElfVillageBuilder {
 
     private ElfVillageBuilder() {
     }
+    public static void buildCentralPlaza(
+        WorldGenLevel world,
+        BlockPos center
+) {
+    for (int x = -6; x <= 6; x++) {
+        for (int z = -6; z <= 6; z++) {
+            BlockPos pos = center.offset(x, 0, z);
+            world.setBlock(
+                    pos,
+                    Blocks.SNOW_BLOCK.defaultBlockState(),
+                    2
+            );
+        }
+    }
+}
 
     public static void buildHouses(
             WorldGenLevel world,
