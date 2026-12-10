@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -25,9 +26,7 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(
-            FeaturePlaceContext<NoneFeatureConfiguration> context
-    ) {
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel world = context.level();
         BlockPos origin = context.origin();
 
@@ -35,35 +34,47 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
 
-        // Находим центр текущего чанка.
-        int centerX = (origin.getX() & ~15) + 8;
-        int centerZ = (origin.getZ() & ~15) + 8;
+        int chunkX = origin.getX() >> 4;
+        int chunkZ = origin.getZ() >> 4;
 
-        BlockPos center = new BlockPos(
-                centerX,
-                origin.getY(),
-                centerZ
-        );
-
-        // Проверяем биом в центре.
-        if (!world.getBiome(center).is(FROZEN_FOREST)) {
+        // Один возможный участок на сетке 4x4 чанка.
+        if (Math.floorMod(chunkX, 4) != 0 ||
+            Math.floorMod(chunkZ, 4) != 0) {
             return false;
         }
 
-        // Находим поверхность.
+        int centerX = (chunkX << 4) + 8;
+        int centerZ = (chunkZ << 4) + 8;
+
+        if (!world.getBiome(new BlockPos(centerX, origin.getY(), centerZ))
+                .is(FROZEN_FOREST)) {
+            return false;
+        }
+
         int surfaceY = world.getHeight(
                 Heightmap.Types.WORLD_SURFACE_WG,
                 centerX,
                 centerZ
         );
 
-        BlockPos base = new BlockPos(
-                centerX,
-                surfaceY,
-                centerZ
-        );
+        BlockPos base = new BlockPos(centerX, surfaceY, centerZ);
 
-        // Проверяем место для ёлки.
+        BlockPos ground = base.below();
+
+        if (world.getBlockState(ground).is(Blocks.SNOW)) {
+            ground = ground.below();
+        }
+
+        boolean suitableGround =
+                world.getBlockState(ground).is(Blocks.GRASS_BLOCK) ||
+                world.getBlockState(ground).is(Blocks.DIRT) ||
+                world.getBlockState(ground).is(Blocks.PODZOL) ||
+                world.getBlockState(ground).is(Blocks.COARSE_DIRT);
+
+        if (!suitableGround) {
+            return false;
+        }
+
         for (int y = 1; y <= 47; y++) {
             if (!world.isEmptyBlock(base.above(y))) {
                 return false;
@@ -71,7 +82,6 @@ public class ElfVillageFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         ElfVillageBuilder.buildCentralPlaza(world, base);
-
         return true;
     }
 }
