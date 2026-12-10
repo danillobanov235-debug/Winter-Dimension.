@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "winter_dimension:elf_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 12,
+    "salt": 18472635,
+    "spread_type": "linear"
+  }
+}
