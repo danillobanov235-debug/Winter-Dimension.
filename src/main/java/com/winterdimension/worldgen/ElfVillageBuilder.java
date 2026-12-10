@@ -3,97 +3,140 @@ package com.winterdimension.worldgen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class ElfVillageBuilder {
 
     private ElfVillageBuilder() {
     }
 
-    public static void buildCentralPlaza(
+    public static void buildHouses(
             WorldGenLevel world,
-            BlockPos base
+            BlockPos center,
+            BoundingBox chunkBox
     ) {
 
-        // Центральная снежная площадь 13x13 блоков.
-        for (int x = -6; x <= 6; x++) {
-            for (int z = -6; z <= 6; z++) {
+        int[][] positions = ElfVillageLayout.HOUSE_POSITIONS;
 
-                BlockPos pos = base.offset(x, 0, z);
+        for (int i = 0; i < positions.length; i++) {
 
-                world.setBlock(
-                        pos,
-                        Blocks.SNOW_BLOCK.defaultBlockState(),
-                        2
-                );
+            int x = center.getX() + positions[i][0];
+            int z = center.getZ() + positions[i][1];
+
+            buildHouse(
+                    world,
+                    x,
+                    center.getY(),
+                    z,
+                    i,
+                    chunkBox
+            );
+        }
+    }
+
+    private static void buildHouse(
+            WorldGenLevel world,
+            int x,
+            int y,
+            int z,
+            int houseType,
+            BoundingBox chunkBox
+    ) {
+
+        int width = 9;
+        int height = 6;
+        int depth = 9;
+
+        BlockState wall = houseType % 3 == 0
+                ? Blocks.SPRUCE_PLANKS.defaultBlockState()
+                : Blocks.DARK_OAK_PLANKS.defaultBlockState();
+
+        BlockState roof = houseType % 2 == 0
+                ? Blocks.RED_WOOL.defaultBlockState()
+                : Blocks.SPRUCE_PLANKS.defaultBlockState();
+
+        // Пол.
+        for (int dx = 0; dx < width; dx++) {
+            for (int dz = 0; dz < depth; dz++) {
+                place(world, Blocks.SPRUCE_PLANKS.defaultBlockState(),
+                        x + dx - width / 2, y, z + dz - depth / 2, chunkBox);
             }
         }
 
-        // Создаём ствол огромной ёлки.
-        for (int y = 1; y <= 45; y++) {
+        // Стены.
+        for (int dy = 1; dy <= height; dy++) {
+            for (int dx = 0; dx < width; dx++) {
+                for (int dz = 0; dz < depth; dz++) {
 
-            world.setBlock(
-                    base.above(y),
-                    Blocks.SPRUCE_LOG.defaultBlockState(),
-                    2
-            );
-        }
+                    boolean edge = dx == 0 || dx == width - 1
+                             dz == 0  dz == depth - 1;
 
-        // Создаём пушистые ветви.
-        BlockState leaves = Blocks.SPRUCE_LEAVES
-                .defaultBlockState()
-                .setValue(LeavesBlock.PERSISTENT, true);
-
-        for (int y = 4; y <= 43; y += 2) {
-
-            int radius = Math.max(1, (45 - y) / 6 + 1);
-
-            for (int x = -radius; x <= radius; x++) {
-                for (int z = -radius; z <= radius; z++) {
-
-                    if (Math.abs(x) + Math.abs(z) <= radius * 2) {
-
-                        BlockPos leafPos = base.offset(x, y, z);
-
-                        world.setBlock(
-                                leafPos,
-                                leaves,
-                                2
-                        );
+                    if (edge) {
+                        place(world, wall,
+                                x + dx - width / 2,
+                                y + dy,
+                                z + dz - depth / 2,
+                                chunkBox);
                     }
                 }
             }
         }
 
-        // Украшаем вершину ёлки.
-        world.setBlock(
-                base.above(46),
-                Blocks.GLOWSTONE.defaultBlockState(),
-                2
-        );
+        // Крыша.
+        for (int layer = 0; layer < 4; layer++) {
 
-        // Четыре фонаря по углам площади.
-        int[][] lanternPositions = {
-                {-5, -5},
-                {-5, 5},
-                {5, -5},
-                {5, 5}
-        };
+            int min = layer;
+            int max = width - 1 - layer;
 
-        for (int[] position : lanternPositions) {
+            for (int dx = min; dx <= max; dx++) {
+                for (int dz = min; dz <= max; dz++) {
 
-            BlockPos lanternPos = base.offset(
-                    position[0],
-                    1,
-                    position[1]
-            );
+                    if (dx == min || dx == max
+                             dz == min  dz == max) {
 
-            world.setBlock(
-                    lanternPos,
-                    Blocks.LANTERN.defaultBlockState(),
-                    2
-            );
+                        place(world, roof,
+                                x + dx - width / 2,
+                                y + height + 1 + layer,
+                                z + dz - depth / 2,
+                                chunkBox);
+                    }
+                }
+            }
+        }
+
+        // Дверной проём.
+        place(world, Blocks.AIR.defaultBlockState(),
+                x, y + 1, z - depth / 2, chunkBox);
+
+        place(world, Blocks.AIR.defaultBlockState(),
+                x, y + 2, z - depth / 2, chunkBox);
+
+        // Окна.
+        place(world, Blocks.GLASS_PANE.defaultBlockState(),
+                x - 2, y + 3, z - depth / 2, chunkBox);
+
+        place(world, Blocks.GLASS_PANE.defaultBlockState(),
+                x + 2, y + 3, z - depth / 2, chunkBox);
+
+        // Освещение внутри.
+        place(world, Blocks.LANTERN.defaultBlockState(),
+                x, y + 4, z, chunkBox);
+    }
+
+    private static void place(
+            WorldGenLevel world,
+            BlockState state,
+            int x,
+            int y,
+            int z,
+            BoundingBox chunkBox
+    ) {
+
+        BlockPos pos = new BlockPos(x, y, z);
+
+        if (chunkBox.isInside(pos)) {
+            world.setBlock(pos, state, 2);
         }
     }
 }
