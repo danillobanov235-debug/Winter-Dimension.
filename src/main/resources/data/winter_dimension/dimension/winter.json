@@ -2,7 +2,7 @@
   "type": "winter_dimension:winter",
   "generator": {
     "type": "minecraft:noise",
-    "settings": "minecraft:overworld",
+    "settings": "winter_dimension:winter",
     "biome_source": {
       "type": "minecraft:multi_noise",
       "biomes": [
