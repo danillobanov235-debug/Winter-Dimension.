@@ -1,0 +1,7 @@
+{
+  "type": "winter_dimension:elf_village",
+  "biomes": "winter_dimension:frozen_forest",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}
