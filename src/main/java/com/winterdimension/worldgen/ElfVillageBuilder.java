@@ -141,7 +141,7 @@ public class ElfVillageBuilder {
                 for (int dz = 0; dz < depth; dz++) {
 
                     boolean edge = dx == 0 || dx == width - 1
-                             dz == 0  dz == depth - 1;
+                            || dz == 0 || dz == depth - 1;
 
                     if (edge) {
                         place(
@@ -268,7 +268,7 @@ public class ElfVillageBuilder {
                     );
 
                     boolean edge = dx == min || dx == max
-                             dz == min  dz == max;
+                            || dz == min || dz == max;
 
                     if (edge) {
                         Direction facing;
