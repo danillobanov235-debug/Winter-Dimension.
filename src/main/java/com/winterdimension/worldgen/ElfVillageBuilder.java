@@ -18,25 +18,17 @@ public class ElfVillageBuilder {
     }
 
     // Центральная снежная площадь.
-    public static void buildCentralPlaza(
-            WorldGenLevel world,
-            BlockPos center
-    ) {
+    public static void buildCentralPlaza(WorldGenLevel world, BlockPos center) {
         for (int x = -6; x <= 6; x++) {
             for (int z = -6; z <= 6; z++) {
-                place(
-                        world,
-                        Blocks.SNOW_BLOCK.defaultBlockState(),
-                        center.getX() + x,
-                        center.getY(),
-                        center.getZ() + z,
-                        null
-                );
+                place(world, Blocks.SNOW_BLOCK.defaultBlockState(),
+                        center.getX() + x, center.getY(),
+                        center.getZ() + z, null);
             }
         }
     }
 
-    // Строительство всех 16 домов.
+    // Строительство всех домов.
     public static void buildHouses(
             WorldGenLevel world,
             BlockPos center,
@@ -45,14 +37,17 @@ public class ElfVillageBuilder {
         int[][] positions = ElfVillageLayout.HOUSE_POSITIONS;
 
         for (int i = 0; i < positions.length; i++) {
-            buildHouse(
-                    world,
-                    center.getX() + positions[i][0],
-                    center.getY(),
-                    center.getZ() + positions[i][1],
-                    i % 5,
-                    chunkBox
-            );
+            int houseType = i % 6;
+
+            int houseX = center.getX() + positions[i][0];
+            int houseY = center.getY();
+            int houseZ = center.getZ() + positions[i][1];
+
+            buildHouse(world, houseX, houseY, houseZ, houseType, chunkBox);
+
+            if (houseType == 5) {
+                buildTowerHouse(world, houseX, houseY, houseZ, chunkBox);
+            }
         }
     }
 
@@ -72,7 +67,7 @@ public class ElfVillageBuilder {
         BlockState glass;
         BlockState fence;
 
-        // Пять вариантов оформления домов.
+        // Варианты оформления.
         switch (houseType) {
             case 0:
                 wall = Blocks.SPRUCE_PLANKS.defaultBlockState();
@@ -137,13 +132,12 @@ public class ElfVillageBuilder {
                 for (int dz = -4; dz <= 4; dz++) {
 
                     boolean edge = dx == -4 || dx == 4
-                            || dz == -4 || dz == 4;
+                             dz == -4  dz == 4;
 
                     if (!edge) {
                         continue;
                     }
 
-                    // Дверной проём.
                     if (dz == -4 && dx == 0 && dy <= 2) {
                         continue;
                     }
@@ -169,22 +163,13 @@ public class ElfVillageBuilder {
 
         // Угловые балки.
         int[][] corners = {
-                {-4, -4},
-                {-4, 4},
-                {4, -4},
-                {4, 4}
+                {-4, -4}, {-4, 4}, {4, -4}, {4, 4}
         };
 
         for (int dy = 1; dy <= 5; dy++) {
             for (int[] corner : corners) {
-                place(
-                        world,
-                        beam,
-                        x + corner[0],
-                        y + dy,
-                        z + corner[1],
-                        chunkBox
-                );
+                place(world, beam,
+                        x + corner[0], y + dy, z + corner[1], chunkBox);
             }
         }
 
@@ -209,51 +194,31 @@ public class ElfVillageBuilder {
 
         // Подоконники.
         for (int dx : new int[]{-2, 2}) {
-            place(
-                    world,
-                    Blocks.SPRUCE_SLAB.defaultBlockState(),
-                    x + dx,
-                    y + 1,
-                    z - 4,
-                    chunkBox
-            );
+            place(world, Blocks.SPRUCE_SLAB.defaultBlockState(),
+                    x + dx, y + 1, z - 4, chunkBox);
         }
+
         // Треугольные фронтоны.
         for (int level = 1; level <= 4; level++) {
             int halfWidth = 5 - level;
-
             for (int dx = -halfWidth; dx <= halfWidth; dx++) {
-                place(
-                        world,
-                        wall,
-                        x + dx,
-                        y + 4 + level,
-                        z - 4,
-                        chunkBox
-                );
-
-                place(
-                        world,
-                        wall,
-                        x + dx,
-                        y + 4 + level,
-                        z + 4,
-                        chunkBox
-                );
+                place(world, wall,
+                        x + dx, y + 4 + level, z - 4, chunkBox);
+                place(world, wall,
+                        x + dx, y + 4 + level, z + 4, chunkBox);
             }
         }
 
-        // Декоративные балки фронтонов.
+        // Балки фронтонов.
         for (int dz : new int[]{-4, 4}) {
             for (int level = 1; level <= 4; level++) {
                 int dx = 5 - level;
-
                 place(world, beam, x - dx, y + 4 + level, z + dz, chunkBox);
                 place(world, beam, x + dx, y + 4 + level, z + dz, chunkBox);
             }
         }
 
-        // Высокая двускатная бирюзовая крыша.
+        // Крыша.
         for (int layer = 0; layer < 5; layer++) {
             int leftX = -5 + layer;
             int rightX = 5 - layer;
@@ -261,66 +226,31 @@ public class ElfVillageBuilder {
 
             BlockState leftStair = roofStairs
                     .setValue(StairBlock.FACING, Direction.EAST);
-
             BlockState rightStair = roofStairs
                     .setValue(StairBlock.FACING, Direction.WEST);
 
             for (int dz = -5; dz <= 5; dz++) {
-                place(
-                        world,
-                        leftStair,
-                        x + leftX,
-                        roofY,
-                        z + dz,
-                        chunkBox
-                );
-
-                place(
-                        world,
-                        rightStair,
-                        x + rightX,
-                        roofY,
-                        z + dz,
-                        chunkBox
-                );
+                place(world, leftStair, x + leftX, roofY, z + dz, chunkBox);
+                place(world, rightStair, x + rightX, roofY, z + dz, chunkBox);
             }
         }
 
-        // Конёк крыши.
+        // Конёк.
         for (int dz = -5; dz <= 5; dz++) {
-            place(
-                    world,
-                    roof,
-                    x,
-                    y + 10,
-                    z + dz,
-                    chunkBox
-            );
+            place(world, roof, x, y + 10, z + dz, chunkBox);
         }
 
         // Крыльцо.
         for (int dx = -2; dx <= 2; dx++) {
-            place(
-                    world,
-                    floor,
-                    x + dx,
-                    y,
-                    z - 5,
-                    chunkBox
-            );
+            place(world, floor, x + dx, y, z - 5, chunkBox);
         }
 
-        // Ступеньки перед входом.
+        // Ступеньки.
         for (int dx = -1; dx <= 1; dx++) {
-            place(
-                    world,
+            place(world,
                     Blocks.SPRUCE_STAIRS.defaultBlockState()
                             .setValue(StairBlock.FACING, Direction.NORTH),
-                    x + dx,
-                    y,
-                    z - 6,
-                    chunkBox
-            );
+                    x + dx, y, z - 6, chunkBox);
         }
 
         // Столбы крыльца.
@@ -329,41 +259,25 @@ public class ElfVillageBuilder {
             place(world, beam, x + 2, y + dy, z - 5, chunkBox);
         }
 
-        // Навес над крыльцом.
+        // Навес.
         for (int dx = -2; dx <= 2; dx++) {
-            place(
-                    world,
-                    roof,
-                    x + dx,
-                    y + 4,
-                    z - 5,
-                    chunkBox
-            );
+            place(world, roof, x + dx, y + 4, z - 5, chunkBox);
         }
 
-        // Фонари у входа.
-        place(world, Blocks.LANTERN.defaultBlockState(), x - 2, y + 3, z - 5, chunkBox);
-        place(world, Blocks.LANTERN.defaultBlockState(), x + 2, y + 3, z - 5, chunkBox);
+        // Фонари.
+        place(world, Blocks.LANTERN.defaultBlockState(),
+                x - 2, y + 3, z - 5, chunkBox);
+        place(world, Blocks.LANTERN.defaultBlockState(),
+                x + 2, y + 3, z - 5, chunkBox);
 
         // Дымоход.
         for (int dy = 7; dy <= 10; dy++) {
-            place(
-                    world,
-                    Blocks.STONE_BRICKS.defaultBlockState(),
-                    x + 3,
-                    y + dy,
-                    z + 2,
-                    chunkBox
-            );
+            place(world, Blocks.STONE_BRICKS.defaultBlockState(),
+                    x + 3, y + dy, z + 2, chunkBox);
         }
-        place(
-                world,
-                Blocks.CAMPFIRE.defaultBlockState(),
-                x + 3,
-                y + 11,
-                z + 2,
-                chunkBox
-        );
+
+        place(world, Blocks.CAMPFIRE.defaultBlockState(),
+                x + 3, y + 11, z + 2, chunkBox);
 
         // Ковёр.
         BlockState carpet = houseType % 2 == 0
@@ -389,60 +303,144 @@ public class ElfVillageBuilder {
         place(world, bedHead, x - 2, y + 1, z + 1, chunkBox);
 
         // Стол.
-        place(
-                world,
-                fence,
-                x + 2,
-                y + 1,
-                z + 1,
-                chunkBox
-        );
-
-        place(
-                world,
-                Blocks.SPRUCE_PRESSURE_PLATE.defaultBlockState(),
-                x + 2,
-                y + 2,
-                z + 1,
-                chunkBox
-        );
+        place(world, fence, x + 2, y + 1, z + 1, chunkBox);
+        place(world, Blocks.SPRUCE_PRESSURE_PLATE.defaultBlockState(),
+                x + 2, y + 2, z + 1, chunkBox);
 
         // Стулья.
-        place(
-                world,
+        place(world,
                 Blocks.SPRUCE_STAIRS.defaultBlockState()
                         .setValue(StairBlock.FACING, Direction.NORTH),
-                x + 1,
-                y + 1,
-                z + 1,
-                chunkBox
-        );
-
-        place(
-                world,
+                x + 1, y + 1, z + 1, chunkBox);
+        place(world,
                 Blocks.SPRUCE_STAIRS.defaultBlockState()
                         .setValue(StairBlock.FACING, Direction.SOUTH),
-                x + 3,
-                y + 1,
-                z + 1,
-                chunkBox
-        );
+                x + 3, y + 1, z + 1, chunkBox);
 
         // Книжные полки.
-        place(world, Blocks.BOOKSHELF.defaultBlockState(), x - 2, y + 1, z + 3, chunkBox);
-        place(world, Blocks.BOOKSHELF.defaultBlockState(), x - 1, y + 1, z + 3, chunkBox);
+        place(world, Blocks.BOOKSHELF.defaultBlockState(),
+                x - 2, y + 1, z + 3, chunkBox);
+        place(world, Blocks.BOOKSHELF.defaultBlockState(),
+                x - 1, y + 1, z + 3, chunkBox);
 
-        // Печь и рабочий стол.
-        place(world, Blocks.FURNACE.defaultBlockState(), x + 3, y + 1, z - 2, chunkBox);
-        place(world, Blocks.CRAFTING_TABLE.defaultBlockState(), x + 3, y + 1, z - 1, chunkBox);
+        // Печь и верстак.
+        place(world, Blocks.FURNACE.defaultBlockState(),
+                x + 3, y + 1, z - 2, chunkBox);
+        place(world, Blocks.CRAFTING_TABLE.defaultBlockState(),
+                x + 3, y + 1, z - 1, chunkBox);
 
-        // Внутреннее освещение.
-        place(world, Blocks.LANTERN.defaultBlockState(), x, y + 4, z, chunkBox);
-        place(world, Blocks.LANTERN.defaultBlockState(), x - 3, y + 4, z + 2, chunkBox);
+        // Освещение.
+        place(world, Blocks.LANTERN.defaultBlockState(),
+                x, y + 4, z, chunkBox);
+        place(world, Blocks.LANTERN.defaultBlockState(),
+                x - 3, y + 4, z + 2, chunkBox);
 
-        // Дополнительное украшение фасада.
-        place(world, Blocks.FLOWER_POT.defaultBlockState(), x - 2, y + 4, z - 4, chunkBox);
-        place(world, Blocks.FLOWER_POT.defaultBlockState(), x + 2, y + 4, z - 4, chunkBox);
+        // Украшение фасада.
+        place(world, Blocks.FLOWER_POT.defaultBlockState(),
+                x - 2, y + 4, z - 4, chunkBox);
+        place(world, Blocks.FLOWER_POT.defaultBlockState(),
+                x + 2, y + 4, z - 4, chunkBox);
+    }
+
+    // Новый тип: башенный эльфийский дом.
+    private static void buildTowerHouse(
+            WorldGenLevel world,
+            int x,
+            int y,
+            int z,
+            BoundingBox chunkBox
+    ) {
+        int tx = x + 7;
+        int tz = z + 1;
+
+        BlockState towerWall = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        BlockState towerBeam = Blocks.DARK_OAK_LOG.defaultBlockState();
+        BlockState towerRoof = Blocks.PRISMARINE_BRICKS.defaultBlockState();
+
+        // Основание башни.
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (Math.abs(dx) == 3 && Math.abs(dz) == 3) {
+                    continue;
+                }
+
+                place(world, Blocks.SPRUCE_PLANKS.defaultBlockState(),
+                        tx + dx, y, tz + dz, chunkBox);
+            }
+        }
+
+        // Стены башни.
+        for (int dy = 1; dy <= 7; dy++) {
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+
+                    boolean edge = Math.abs(dx) == 3
+                            || Math.abs(dz) == 3;
+
+                    if (!edge || (Math.abs(dx) == 3 && Math.abs(dz) == 3)) {
+                        continue;
+                    }
+
+                    // Переднее окно.
+                    if (dx == 0 && dz == -3 && (dy == 3 || dy == 4)) {
+                        place(world,
+                                Blocks.LIGHT_BLUE_STAINED_GLASS_PANE.defaultBlockState(),
+                                tx + dx, y + dy, tz + dz, chunkBox);
+                        continue;
+                    }
+
+                    if (Math.abs(dx) == 3) {
+                        place(world, towerBeam,
+                                tx + dx, y + dy, tz + dz, chunkBox);
+                    } else {
+                        place(world, towerWall,
+                                tx + dx, y + dy, tz + dz, chunkBox);
+                    }
+                }
+            }
+        }
+
+        // Второе окно.
+        place(world, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE.defaultBlockState(),
+                tx, y + 3, tz + 3, chunkBox);
+        place(world, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE.defaultBlockState(),
+                tx, y + 4, tz + 3, chunkBox);
+
+        // Проход между домом и башней.
+        place(world, Blocks.AIR.defaultBlockState(),
+                x + 4, y + 1, z + 1, chunkBox);
+        place(world, Blocks.AIR.defaultBlockState(),
+                x + 4, y + 2, z + 1, chunkBox);
+
+        // Ярусы крыши башни.
+        for (int layer = 0; layer <= 3; layer++) {
+            int radius = 3 - layer;
+
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    place(world, towerRoof,
+                            tx + dx, y + 8 + layer, tz + dz, chunkBox);
+                }
+            }
+        }
+        // Верхушка.
+        place(world, Blocks.PRISMARINE_BRICKS.defaultBlockState(),
+                tx, y + 12, tz, chunkBox);
+
+        // Фонарь внутри башни.
+        place(world, Blocks.LANTERN.defaultBlockState(),
+                tx, y + 6, tz, chunkBox);
+
+        // Балкон.
+        for (int dx = -2; dx <= 2; dx++) {
+            place(world, Blocks.SPRUCE_SLAB.defaultBlockState(),
+                    tx + dx, y + 1, tz - 4, chunkBox);
+        }
+
+        place(world, Blocks.SPRUCE_FENCE.defaultBlockState(),
+                tx - 2, y + 2, tz - 4, chunkBox);
+        place(world, Blocks.SPRUCE_FENCE.defaultBlockState(),
+                tx + 2, y + 2, tz - 4, chunkBox);
     }
 
     // Размещение блока с проверкой границ чанка.
